@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nitish Sharma | Advanced Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- Core Setup & Advanced UI Variables --- */
+        :root {
+            --bg-color: #060910; /* Deeper, richer dark */
+            --text-main: #fcfcfc;
+            --text-muted: #94a3b8;
+            --primary: #0284c7; /* Sky Blue */
+            --secondary: #6366f1; /* Indigo */
+            --accent: #008080; /* Medical Teal */
+            --glass-bg: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --p-glow: 0 0 20px -2px rgba(2, 132, 199, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.7;
+            /* Subtle noise pattern for texture depth */
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIj48ZyBmaWxsPSIjMDcwYTE1IiBmaWxsLW9wYWNpdHk9IjAuNCI+PHBhdGggZD0iTTAgMGg4MHY4MEgwVjB6bTQwIDQwSDB2NDBoNDBWNDB6bTAgMEg4MFYwaDQwVjQwSDB6bTAgMEgwVjgwSDBVNDB6bTAgMEg4MFY4MEgwVjQweiIvPjwvZz48L3N2Zz4=');
+        }
+
+        html { scroll-behavior: smooth; font-size: 16px; }
+
+        /* --- Advanced Background "Happening" Effects --- */
+        /* Dynamic Blob (Cursor trailing) */
+        #blob {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            height: 350px;
+            aspect-ratio: 1;
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            translate: -50% -50%;
+            border-radius: 50%;
+            animation: rotateBlob 30s infinite alternate ease-in-out;
+            z-index: 1;
+            opacity: 0.6;
+            pointer-events: none;
+            filter: blur(10px);
+        }
+
+        /* Fixed blurred orbs for global depth */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(100px);
+            opacity: 0.25;
+        }
+        .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: var(--secondary); bottom: 10%; right: -200px; }
+        .orb-3 { width: 300px; height: 300px; background: var(--primary); top: 30%; left: 30%; }
+
+        #blur {
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            z-index: 2;
+            backdrop-filter: blur(150px);
+            -webkit-backdrop-filter: blur(150px);
+            pointer-events: none;
+        }
+
+        @keyframes rotateBlob {
+            from { rotate: 0deg; }
+            50% { scale: 1 1.4; }
+            to { rotate: 360deg; }
+        }
+
+        /* --- Layout & Glassmorphism Basics --- */
+        nav, section, footer { position: relative; z-index: 10; }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8rem 10% 4rem;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: border-color 0.4s;
+        }
+        .glass-panel:hover { border-color: rgba(255, 255, 255, 0.15); }
+
+        /* --- Animations & Scrolls --- */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--text-main) 30%, var(--primary) 60%, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientMove 5s linear infinite;
+        }
+        @keyframes gradientMove { to { background-position: 200% center; } }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- Staggered Reveal via JS --- */
+        .stagger-parent .reveal { transition: none; } /* Handled by JS */
+
+        /* --- Navigation --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 6%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            background: rgba(6, 9, 16, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+        .logo { font-size: 1.6rem; font-weight: 800; letter-spacing: -1.5px; }
+
+        .nav-links { list-style: none; display: flex; gap: 2.5rem; }
+        .nav-links a { 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 0.95rem;
+            transition: color 0.3s, transform 0.3s; 
+            display: inline-block;
+        }
+        .nav-links a:hover { color: var(--text-main); transform: translateY(-2px); }
+
+        /* --- Hero Section & Photo Integration --- */
+        .hero { align-items: flex-start; gap: 1rem; }
+
+        /* --- Profile Photo Frame (Glow-Tech effect) --- */
+        .profile-pic-frame {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            margin-bottom: 2rem;
+            animation: glowCycle 6s infinite alternate, popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards;
+            box-shadow: 0 0 20px rgba(0, 128, 128, 0.3);
+        }
+
+        @keyframes popIn { from { scale: 0; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+        /* Rotating glow gradient pseudo-element */
+        .profile-pic-frame::after {
+            content: '';
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 10%, var(--primary) 40%, var(--secondary) 80%);
+            z-index: -1;
+            filter: blur(15px);
+            opacity: 0.7;
+            animation: rotateFrameGlow 8s linear infinite;
+        }
+
+        .profile-pic-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--bg-color); /* Separates image from gradient */
+        }
+
+        .profile-pic-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Important for non-square photos */
+            transition: transform 0.5s ease;
+        }
+
+        @keyframes glowCycle {
+            from { box-shadow: 0 0 15px rgba(0, 128, 128, 0.3); }
+            to { box-shadow: 0 0 30px rgba(2, 132, 199, 0.6); }
+        }
+        @keyframes rotateFrameGlow { to { transform: rotate(360deg); } }
+
+        .hero h1 { font-size: 5vw; line-height: 1.05; margin-bottom: 0.5rem; letter-spacing: -3px; }
+        .hero h2 { font-size: 2.2rem; color: var(--text-main); font-weight: 700; margin-bottom: 1.5rem; height: 50px; }
+        .hero p { max-width: 550px; color: var(--text-muted); font-size: 1.25rem; margin-bottom: 3rem; font-weight: 400; }
+
+        /* Typewriter Cursor */
+        .cursor { font-weight: 300; color: var(--primary); animation: blink 1.1s infinite; margin-left: 2px;}
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Buttons */
+        .hero-buttons { display: flex; gap: 1.2rem; }
+        .btn { padding: 1.1rem 2.2rem; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 1rem; transition: all 0.3s; position: relative; overflow: hidden; }
+        
+        .primary-btn { 
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            color: white; 
+            box-shadow: var(--p-glow);
+        }
+        .primary-btn:hover { 
+            transform: translateY(-3px) scale(1.02); 
+            box-shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.6);
+        }
+        
+        .secondary-btn { border: 1px solid var(--glass-border); color: var(--text-main); background: var(--glass-bg); }
+        .secondary-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255,255,255,0.2); }
+
+        /* --- Section Titles --- */
+        .section-heading { text-align: center; margin-bottom: 5rem; }
+        .section-heading h2 { font-size: 3.2rem; font-weight: 800; letter-spacing: -2px; }
+        .section-heading p { color: var(--text-muted); max-width: 500px; margin: 1rem auto; font-size: 1.1rem; }
+
+        /* --- About Section --- */
+        .about-card { max-width: 850px; margin: 0 auto; text-align: center; font-size: 1.3rem; padding: 4rem; line-height: 1.8;}
+        .student-info { margin-top: 3rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .tag { 
+            padding: 10px 20px; 
+            background: rgba(0, 128, 128, 0.05); 
+            color: var(--accent); 
+            border-radius: 50px; 
+            font-size: 0.9rem; 
+            font-weight: 700; 
+            border: 1px solid rgba(0, 128, 128, 0.15); 
+            transition: all 0.3s ease;
+        }
+        .tag:hover { 
+            background: rgba(0, 128, 128, 0.15); 
+            transform: translateY(-3px); 
+            box-shadow: 0 5px 15px rgba(0, 128, 128, 0.1);
+        }
+
+        /* --- Projects Grid (with Advanced 3D Tilt) --- */
+        .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 2.5rem; }
+        
+        /* The container for perspective */
+        .project-card-wrapper {
+            perspective: 1000px;
+        }
+
+        .project-card { 
+            display: flex; flex-direction: column; justify-content: space-between; 
+            height: 100%; 
+            padding: 3rem;
+            transform-style: preserve-3d; /* Required for tilt effect */
+            transition: transform 0.1s ease-out, border-color 0.4s;
+        }
+
+        .project-card:hover { border-color: var(--primary); }
+
+        /* Tech icon for advanced feel */
+        .card-tech-icon {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            filter: drop-shadow(0 0 5px var(--accent));
+        }
+
+        .project-content h3 { font-size: 1.9rem; margin-bottom: 1rem; color: var(--text-main); font-weight: 800; letter-spacing: -0.5px; }
+        .project-content p { color: var(--text-muted); margin-bottom: 1.8rem; font-weight: 400;}
+        
+        .tech-stack { display: flex; gap: 0.6rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+        .tech-stack span { 
+            font-size: 0.8rem; 
+            padding: 5px 12px; 
+            border: 1px solid rgba(255,255,255,0.08); 
+            border-radius: 6px; 
+            color: var(--text-main); 
+            background: rgba(255,255,255,0.03);
+            font-weight: 600;
+        }
+        
+        .project-link { color: var(--primary); text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 6px; transition: gap 0.3s; }
+        .project-link:hover { gap: 12px; }
+
+        /* --- Contact Section --- */
+        .contact-card { text-align: center; max-width: 650px; margin: 0 auto; padding: 4rem; }
+        .contact-card p { font-size: 1.3rem; color: var(--text-muted); margin-bottom: 2.5rem; }
+        .social-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+        .social-btn { 
+            padding: 14px 28px; 
+            border: 1px solid var(--glass-border); 
+            border-radius: 50px; 
+            color: var(--text-main); 
+            text-decoration: none; 
+            font-weight: 700; 
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1); 
+            background: var(--glass-bg); 
+            display: flex; align-items: center; gap: 8px;
+        }
+        .social-btn:hover { 
+            background: var(--text-main); 
+            color: var(--bg-color); 
+            transform: translateY(-4px); 
+            box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+        }
+
+        /* --- Footer --- */
+        footer { 
+            text-align: center; 
+            padding: 3rem; 
+            border-top: 1px solid var(--glass-border); 
+            color: var(--text-muted); 
+            font-size: 0.95rem;
+            margin-top: auto; 
+        }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 1024px) {
+            .hero h1 { font-size: 6vw; }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem 5%; }
+            .nav-links { display: none; } /* hamburger needed for proper mobile UX in production */
+            .hero h1 { font-size: 2.8rem; letter-spacing: -2px; }
+            .hero h2 { font-size: 1.5rem; height: 35px; }
+            section { padding: 6rem 6% 3rem; }
+            .hero-buttons { flex-direction: column; width: 100%; }
+            .btn { text-align: center; width: 100%; }
+            .about-card, .contact-card { padding: 2.5rem; font-size: 1.1rem; }
+            .project-grid { grid-template-columns: 1fr; }
+            .section-heading h2 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="blob"></div>
+    <div id="blur"></div>
+    
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+
+    <nav>
+        <div class="logo">NS.</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#projects">Work</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="hero stagger-parent">
+        
+        <div class="profile-pic-frame">
+            <div class="profile-pic-container">
+                <img src="image.jpg" alt="Nitish Sharma" id="profilePic">
+            </div>
+        </div>
+
+        <div class="reveal">
+            <h1>Hi, I'm <span class="gradient-text">Nitish Sharma</span></h1>
+            <h2><span id="type-text"></span><span class="cursor">|</span></h2>
+            <p>I build advanced, interactive, and beautifully designed web experiences. Specializing in bridging robust logic with elegant user interfaces.</p>
+            <div class="hero-buttons stagger-child">
+                <a href="#projects" class="btn primary-btn reveal">View My Work</a>
+                <a href="#contact" class="btn secondary-btn reveal">Contact Me</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="section-heading reveal">
+            <h2>About <span class="gradient-text">Me</span></h2>
+            <p>Combining precise logic with modern aesthetics.</p>
+        </div>
+        <div class="about-card glass-panel reveal stagger-parent">
+            <p class="reveal">I am a dedicated full-stack developer focused on creating clean, efficient, and highly engaging digital solutions. I specialize in turning complex architectural requirements into user-friendly interfaces, always striving to integrate the newest advancements in web technology.</p>
+            <div class="student-info staggered-children">
+                
+                <span class="tag reveal">Full-Stack Developer</span>
+                <span class="tag reveal">Health-Tech Enthusiast</span>
+                <span class="tag reveal">UI/UX Strategist</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="projects">
+        <div class="section-heading reveal">
+            <h2>Featured <span class="gradient-text">Work</span></h2>
+            <p>Highlighting innovative solutions and medical technologies.</p>
+        </div>
+        <div class="project-grid staggered-cards">
+            
+            <div class="project-card-wrapper reveal">
+                <div class="project-card glass-panel tilt-card">
+                    <div class="project-content">
+                        <span class="card-tech-icon">⚕️</span>
+                        <h3>PharmaSense</h3>
+                        <p>An intelligent, AI-powered medicine directory built to instantly retrieve pharmaceutical details, mechanisms, and safety protocols using LLMs.</p>
+                        <div class="tech-stack">
+                            <span>React.js</span>
+                            <span>Groq API</span>
+                            <span>Glassmorphism</span>
+                            <span>Medical AI</span>
+                        </div>
+                    </div>
+                    <a href="#" class="project-link">View Project &rarr;</a>
+                </div>
+            </div>
+
+            <div class="project-card-wrapper reveal" style="transition-delay: 0.15s;">
+                <div class="project-card glass-panel tilt-card">
+                    <div class="project-content">
+                        <span class="card-tech-icon">🎛️</span>
+                        <h3>Digital Logic Sim</h3>
+                        <p>A web-based interactive tool for visualizing and testing complex digital logic gates and architectural circuits in real-time.</p>
+                        <div class="tech-stack">
+                            <span>Vanilla JS</span>
+                            <span>HTML Canvas</span>
+                            <span>Algorithms</span>
+                            <span>Simulation</span>
+                        </div>
+                    </div>
+                    <a href="#" class="project-link">Coming Soon &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="section-heading reveal">
+            <h2>Let's <span class="gradient-text">Connect</span></h2>
+        </div>
+        <div class="contact-card glass-panel reveal">
+            <p>Open for opportunities, innovative collaborations, and freelance projects in the advanced tech space.</p>
+            <div class="social-links">
+                <a href="https://linkedin.com/" target="_blank" class="social-btn">🔗 LinkedIn</a>
+                <a href="https://instagram.com/" target="_blank" class="social-btn">📸 Instagram</a>
+                <a href="mailto:your.email@example.com" class="social-btn">📩 Email Me</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Nitish Sharma. Developed with precise intent.</p>
+    </footer>
+
+    <script>
+        // --- 1. Glowing Mouse Blob Tracker (Trailers logic) ---
+        const blob = document.getElementById("blob");
+        let blobTimeout;
+
+        window.onpointermove = event => { 
+            const { clientX, clientY } = event;
+            
+            // blob trailing smoothly
+            blob.animate({
+                left: `${clientX}px`,
+                top: `${clientY}px`
+            }, { duration: 2500, fill: "forwards", easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+
+            // photo zoom on mousemove (parallax in-circle feel)
+            if(window.innerWidth > 768) {
+                const pic = document.getElementById('profilePic');
+                const x = (clientX - window.innerWidth / 2) / 50;
+                const y = (clientY - window.innerHeight / 2) / 50;
+                pic.style.transform = `translate(${x}px, ${y}px) scale(1.1)`;
+            }
+        }
+
+        // --- 2. Typewriter Effect ---
+        const typeText = document.getElementById("type-text");
+        const phrases = ["Web Developer.", "Problem Solver.", "Health-Tech Innovator."];
+        let phraseIndex = 0;
+        let letterIndex = 0;
+        let currentPhrase = "";
+        let isDeleting = false;
+
+        function type() {
+            currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                typeText.textContent = currentPhrase.substring(0, letterIndex - 1);
+                letterIndex--;
+            } else {
+                typeText.textContent = currentPhrase.substring(0, letterIndex + 1);
+                letterIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 40 : 90; // Slower typing, faster erasing
+
+            if (!isDeleting && letterIndex === currentPhrase.length) {
+                typeSpeed = 2500; // Long pause at the end
+                isDeleting = true;
+            } else if (isDeleting && letterIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 600; // Pause before new word
+            }
+
+            setTimeout(type, typeSpeed);
+        }
+        
+        // Start Typewriter
+        setTimeout(type, 1200);
+
+        // --- 3. Advanced Scroll Reveal Observer (with stagger support) ---
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+
+                    // Stagger children if needed
+                    if (entry.target.classList.contains('stagger-parent')) {
+                        staggerReveal(entry.target);
+                    }
+                }
+            });
+        }, {
+            threshold: 0.15
+        });
+
+        // Initialize Observer
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        function staggerReveal(parent) {
+            const children = parent.querySelectorAll('.reveal');
+            children.forEach((child, index) => {
+                child.style.transitionDelay = `${index * 0.15 + 0.1}s`;
+            });
+        }
+
+        // --- 4. JS-Powered 3D Card Tilt Effect ---
+        // Performance note: Using vanilla JS mousemove on cards is "happening" but can be expensive.
+        // I use optimized JS that calculates rotation without causing heavy reflows.
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        
+        if (window.innerWidth > 1024) { // Disable on mobile for performance
+            tiltCards.forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left; // x position within card
+                    const y = e.clientY - rect.top; // y position within card
+
+                    // Calculate rotation based on cursor pos from center
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = (centerY - y) / 15; // Division controls tilt intensity
+                    const rotateY = (x - centerX) / 15;
+
+                    // Apply transformation
+                    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+                });
+
+                // Reset on leave
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+                    card.style.transition = 'transform 0.5s ease-out'; // smooth reset
+                    setTimeout(() => card.style.transition = '', 500); // clear reset transition
+                });
+            });
+        }
+    </script>
+</body>
+</html>
